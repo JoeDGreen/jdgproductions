@@ -27,6 +27,15 @@
   .badge { display: inline-block; background: var(--green); color: #fff; font-weight: 700; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.9rem; }
   .project-logo { max-width: 220px; height: auto; }
   .project-logo-wide { max-width: 320px; height: auto; }
+  h3 { font-size: 1.15rem; color: var(--green-dark); margin: 1.25rem 0 0.25rem; }
+  .play-button { display: inline-block; background: var(--green-dark); color: #fff; font: inherit; font-weight: 700; padding: 0.7rem 1.2rem; border: 2px solid var(--green-dark); border-radius: 6px; cursor: pointer; }
+  .play-button:hover { background: var(--green); border-color: var(--green); }
+  .play-button:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+  .player-region { margin: 1rem 0; }
+  .player-frame { display: block; width: 100%; border: 0; background: #fff; }
+  .player-frame-live { height: 296px; }
+  .player-frame-video { aspect-ratio: 16 / 9; height: auto; }
+  .player-note { font-size: 0.95rem; margin: 0.5rem 0 0; }
   footer { border-top: 2px solid var(--green); margin-top: 3rem; padding-top: 1rem; font-size: 0.95rem; }
 </style>
 </head>
@@ -61,8 +70,11 @@
     <div class="card">
       <p><img class="project-logo" src="back-and-forth-radio-logo.png" alt="Back &amp; Forth Radio logo: a circular badge like a vinyl record, with a gold arrow sweeping back and a red arrow driving forth around the words Back &amp; Forth Radio, and the tagline Back for the gold, forth for the new."></p>
       <p>Back and Forth Radio is Joe's internet radio station, presented by Joe Green and Regina Brink. It plays the gold — classic hits from the '60s, '70s, '80s and '90s — alongside today's best dance, pop and R&amp;B. The station is on the air now in pre-launch, playing music and station IDs around the clock, and it officially launches with live shows on Monday, January 4, 2027, at 10:00 AM Pacific. Back for the gold, forth for the new.</p>
-      <p><a href="https://live365.com/station/Back---Forth-Radio-a44441">Listen to Back and Forth Radio live on Live365</a></p>
-      <p><a href="https://www2.getmeradio.com/stations/backandforthradio-12698">Listen to Back and Forth Radio on Get Me Radio</a></p>
+      <div class="player-region" id="bfr-player-region">
+        <p><button type="button" class="play-button" id="bfr-play-button" aria-controls="bfr-player-region">Play Back and Forth Radio live</button></p>
+        <p class="player-note">Press the play button and the Live365 station player loads here, on this page. If the loaded player asks you to press its own play control as well, press that control to start the audio.</p>
+      </div>
+      <p>Also listen on: <a href="https://live365.com/station/Back---Forth-Radio-a44441">Back and Forth Radio on Live365</a> or <a href="https://www2.getmeradio.com/stations/backandforthradio-12698">Back and Forth Radio on Get Me Radio</a>.</p>
       <p><a href="https://backandforthradio.com/">Visit the Back &amp; Forth Radio website</a></p>
     </div>
 
@@ -86,8 +98,16 @@
     <div class="card">
       <p><img class="project-logo" src="keepers-badge.png" alt="Keepers of the Horizon Station Badge: a silver and teal starship inside a teal ring, flying over a glowing orange horizon under a starry sky, with the words Keepers of the Horizon beneath."></p>
       <p>Keepers of the Horizon is an animated web series about the Starling — a starship that is also a broadcast station — and the crew of five who fly her, exploring and defending the routes. Every episode comes in two versions, audio-described and Standard, plus a podcast edition. Episodes run about twenty-two minutes, once a week. Coming soon.</p>
-      <p><a href="https://www.youtube.com/watch?v=NJNgw2tsBqs">Watch the Keepers of the Horizon teaser, audio-described version, on YouTube</a></p>
-      <p><a href="https://www.youtube.com/watch?v=gMvi9VXkbkI">Watch the Keepers of the Horizon teaser, Standard version, on YouTube</a></p>
+      <h3>Watch the teaser</h3>
+      <p>Choose a version and press its play button, and the video plays right here on this page.</p>
+      <h3>Audio-described version</h3>
+      <div class="player-region">
+        <p><button type="button" class="play-button youtube-play-button" data-youtube-id="NJNgw2tsBqs" data-player-title="Keepers of the Horizon teaser, audio-described version">Play the Keepers of the Horizon teaser, audio-described version</button></p>
+      </div>
+      <h3>Standard version</h3>
+      <div class="player-region">
+        <p><button type="button" class="play-button youtube-play-button" data-youtube-id="gMvi9VXkbkI" data-player-title="Keepers of the Horizon teaser, Standard version">Play the Keepers of the Horizon teaser, Standard version</button></p>
+      </div>
       <p><a href="https://podcasts.apple.com/us/podcast/keepers-of-the-horizon/id6848853100">Hear the Keepers of the Horizon podcast on Apple Podcasts</a></p>
       <p><a href="https://open.spotify.com/show/0DaXs5CCENubyUBGuWz37B">Hear the Keepers of the Horizon podcast on Spotify</a></p>
       <p><a href="https://keepersofthehorizon.com">Visit the Keepers of the Horizon website</a></p>
@@ -107,5 +127,36 @@
     <p>© 2026 JDG Productions. Accessibility is not a feature here — it is the foundation.</p>
   </footer>
 </div>
+<script>
+  (function () {
+    var bfrButton = document.getElementById('bfr-play-button');
+    if (bfrButton) {
+      bfrButton.addEventListener('click', function () {
+        var region = document.getElementById('bfr-player-region');
+        var iframe = document.createElement('iframe');
+        iframe.className = 'player-frame player-frame-live';
+        iframe.title = 'Back and Forth Radio live player';
+        iframe.src = 'https://live365.com/embeds/v1/player/a44441?s=m&m=light&c=mp3';
+        iframe.setAttribute('allow', 'autoplay; encrypted-media');
+        region.replaceChildren(iframe);
+        iframe.focus();
+      });
+    }
+    var youtubeButtons = document.querySelectorAll('.youtube-play-button');
+    youtubeButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var iframe = document.createElement('iframe');
+        iframe.className = 'player-frame player-frame-video';
+        iframe.title = button.getAttribute('data-player-title');
+        iframe.src = 'https://www.youtube-nocookie.com/embed/' + button.getAttribute('data-youtube-id') + '?autoplay=1&rel=0';
+        iframe.setAttribute('allow', 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share');
+        iframe.setAttribute('allowfullscreen', '');
+        var region = button.closest('.player-region');
+        region.replaceChildren(iframe);
+        iframe.focus();
+      });
+    });
+  })();
+</script>
 </body>
 </html>
