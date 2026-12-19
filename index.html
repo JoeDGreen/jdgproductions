@@ -108,7 +108,11 @@
     <h2 id="keepers-of-the-horizon">Keepers of the Horizon</h2>
     <div class="card">
       <p><img class="project-logo" src="keepers-badge.png" alt="Keepers of the Horizon Station Badge: a silver and teal starship inside a teal ring, flying over a glowing orange horizon under a starry sky, with the words Keepers of the Horizon beneath."></p>
-      <p>Keepers of the Horizon is an audio drama podcast about the Starling — a starship that is also a broadcast station — and the crew of five who fly her, exploring and defending the routes. The whole story is told in sound, with narration woven into every episode, so nothing important ever happens off-mic. Episodes run about twenty-two minutes, once a week. The trailer is out now — listen on the Keepers website, or in your podcast app below.</p>
+      <p>Keepers of the Horizon is an audio drama podcast about the Starling — a starship that is also a broadcast station — and the crew of five who fly her, exploring and defending the routes. The whole story is told in sound, with narration woven into every episode, so nothing important ever happens off-mic. Episodes run about twenty-two minutes, once a week. Episode 1 is out now — press play below, listen on the Keepers website, or find it in your podcast app.</p>
+      <h3>Episode 1 — The Voice at Alder Hollow</h3>
+      <div class="player-region">
+        <p><button type="button" class="play-button audio-play-button" data-src="https://pinecast.com/listen/7a33545a-9b36-4bf8-84a0-028199edcf25.mp3?source=rss&amp;ext=asset.mp3" data-player-title="Episode 1 — The Voice at Alder Hollow">Play: Episode 1 — The Voice at Alder Hollow</button></p>
+      </div>
       <p><a href="https://podcasts.apple.com/us/podcast/keepers-of-the-horizon/id6848853100">Hear the Keepers of the Horizon podcast on Apple Podcasts</a></p>
       <p><a href="https://open.spotify.com/show/0DaXs5CCENubyUBGuWz37B">Hear the Keepers of the Horizon podcast on Spotify</a></p>
       <p><a href="https://keepersofthehorizon.com">Visit the Keepers of the Horizon website</a></p>
@@ -155,6 +159,20 @@
         var region = button.closest('.player-region');
         region.replaceChildren(iframe);
         iframe.focus();
+      });
+    });
+    var audioButtons = document.querySelectorAll('.audio-play-button');
+    audioButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var audio = document.createElement('audio');
+        audio.className = 'player-frame';
+        audio.setAttribute('controls', '');
+        audio.setAttribute('aria-label', button.getAttribute('data-player-title'));
+        audio.src = button.getAttribute('data-src');
+        var region = button.closest('.player-region');
+        region.replaceChildren(audio);
+        audio.play();
+        audio.focus();
       });
     });
   })();
