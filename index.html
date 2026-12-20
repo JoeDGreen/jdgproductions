@@ -71,8 +71,9 @@
       <p><img class="project-logo" src="back-and-forth-radio-logo.png" alt="Back &amp; Forth Radio logo: a circular badge like a vinyl record, with a gold arrow sweeping back and a red arrow driving forth around the words Back &amp; Forth Radio, and the tagline Back for the gold, forth for the new."></p>
       <p>Back and Forth Radio is Joe's internet radio station, presented by Joe Green and Regina Brink. It plays the gold — classic hits from the '60s, '70s, '80s and '90s — alongside today's best dance, pop and R&amp;B. The station is on the air now in pre-launch, playing music and station IDs around the clock, and it officially launches with live shows on Monday, January 4, 2027, at 10:00 AM Pacific. Back for the gold, forth for the new.</p>
       <div class="player-region" id="bfr-player-region">
-        <p><button type="button" class="play-button" id="bfr-play-button" aria-controls="bfr-player-region">Play Back and Forth Radio live</button></p>
-        <p class="player-note">Press the play button and the Live365 station player loads here, on this page. If the loaded player asks you to press its own play control as well, press that control to start the audio.</p>
+        <audio id="bfr-audio" preload="none" src="https://streaming.live365.com/a44441"></audio>
+        <p><button type="button" class="play-button" id="bfr-play-button" aria-pressed="false">Play Back and Forth Radio live</button></p>
+        <p class="player-note" id="bfr-player-status" role="status" aria-live="polite">Press play and the station plays here, on this page. Press the button again to pause.</p>
       </div>
       <p>Also listen on: <a href="https://live365.com/station/Back---Forth-Radio-a44441">Back and Forth Radio on Live365</a> or <a href="https://www2.getmeradio.com/stations/backandforthradio-12698">Back and Forth Radio on Get Me Radio</a>.</p>
       <p><a href="https://backandforthradio.com/">Visit the Back &amp; Forth Radio website</a></p>
@@ -128,17 +129,42 @@
 <script>
   (function () {
     var bfrButton = document.getElementById('bfr-play-button');
-    if (bfrButton) {
+    var bfrAudio = document.getElementById('bfr-audio');
+    var bfrStatus = document.getElementById('bfr-player-status');
+    if (bfrButton && bfrAudio && bfrStatus) {
+      var bfrFailed = false;
+      function bfrShowError() {
+        bfrFailed = true;
+        bfrButton.textContent = 'Play Back and Forth Radio live';
+        bfrButton.setAttribute('aria-pressed', 'false');
+        bfrStatus.textContent = 'The stream could not start — please try again.';
+      }
       bfrButton.addEventListener('click', function () {
-        var region = document.getElementById('bfr-player-region');
-        var iframe = document.createElement('iframe');
-        iframe.className = 'player-frame player-frame-live';
-        iframe.title = 'Back and Forth Radio live player';
-        iframe.src = 'https://live365.com/embeds/v1/player/a44441?s=m&m=light&c=mp3';
-        iframe.setAttribute('allow', 'autoplay; encrypted-media');
-        region.replaceChildren(iframe);
-        iframe.focus();
+        if (bfrAudio.paused || bfrAudio.ended) {
+          var promise = bfrAudio.play();
+          if (promise && typeof promise.catch === 'function') {
+            promise.catch(function (err) {
+              if (err && err.name === 'AbortError') { return; }
+              bfrShowError();
+            });
+          }
+        } else {
+          bfrAudio.pause();
+        }
       });
+      bfrAudio.addEventListener('playing', function () {
+        bfrFailed = false;
+        bfrButton.textContent = 'Pause Back and Forth Radio live';
+        bfrButton.setAttribute('aria-pressed', 'true');
+        bfrStatus.textContent = 'Playing: Back and Forth Radio live. Press the button again to pause.';
+      });
+      bfrAudio.addEventListener('pause', function () {
+        if (bfrFailed || bfrAudio.error) { return; }
+        bfrButton.textContent = 'Play Back and Forth Radio live';
+        bfrButton.setAttribute('aria-pressed', 'false');
+        bfrStatus.textContent = 'Paused. Press play to listen again.';
+      });
+      bfrAudio.addEventListener('error', bfrShowError);
     }
     var youtubeButtons = document.querySelectorAll('.youtube-play-button');
     youtubeButtons.forEach(function (button) {
